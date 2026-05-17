@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+
+<html>
+<head>
+    <title>AlgoViz</title>
+
+    <style>
+
+        body{
+            margin:0;
+            background:#121212;
+            color:white;
+            font-family:Arial;
+            text-align:center;
+        }
+
+        h1{
+            margin-top:20px;
+            color:#00bfff;
+        }
+
+        .controls{
+            margin-top:20px;
+        }
+
+        input, select{
+            padding:10px;
+            border:none;
+            border-radius:5px;
+            margin:5px;
+            font-size:16px;
+        }
+
+        button{
+            padding:10px 18px;
+            border:none;
+            border-radius:5px;
+            margin:5px;
+            cursor:pointer;
+            font-size:16px;
+            font-weight:bold;
+        }
+
+        .start{
+            background:#00c853;
+            color:white;
+        }
+
+        .pause{
+            background:#ff9800;
+            color:white;
+        }
+
+        .reset{
+            background:#f44336;
+            color:white;
+        }
+
+        #container{
+            height:420px;
+            display:flex;
+            align-items:flex-end;
+            justify-content:center;
+            margin-top:40px;
+            padding:20px;
+        }
+
+        .bar{
+            width:50px;
+            margin:5px;
+            background:linear-gradient(to top,#1565c0,#42a5f5);
+            display:flex;
+            align-items:flex-start;
+            justify-content:center;
+            color:white;
+            font-weight:bold;
+            border-radius:6px 6px 0 0;
+            transition:all 0.3s ease;
+        }
+
+        #stepText{
+            margin-top:15px;
+            font-size:18px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>AlgoViz - Real Time Algorithm Visualization</h1>
+
+<div class="controls">
+
+    <input id="input" value="5,2,9,1,7,3">
+
+    <select id="algo">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+    </select>
+
+    <button class="start" onclick="startSort()">Play</button>
+
+    <button class="pause" onclick="pauseSort()">Pause</button>
+
+    <button class="reset" onclick="resetSort()">Reset</button>
+
+    <br><br>
+
+    Speed:
+    <input type="range" min="100" max="1000" value="500" id="speed">
+
+</div>
+
+<div id="stepText">Step: 0</div>
+
+<div id="container"></div>
+
+<script>
+
+let steps=[];
+let currentStep=0;
+let interval=null;
+
+function draw(arr){
+
+    const container=document.getElementById("container");
+
+    container.innerHTML="";
+
+    arr.forEach(v=>{
+
+        const bar=document.createElement("div");
+
+        bar.className="bar";
+
+        bar.style.height=(v*30)+"px";
+
+        bar.innerText=v;
+
+        container.appendChild(bar);
+    });
+
+    document.getElementById("stepText").innerText=
+        "Step: "+currentStep;
+}
+
+async function startSort(){
+
+    clearInterval(interval);
+
+    const input=document.getElementById("input").value;
+
+    const arr=input.split(",").map(Number);
+
+    const algo=document.getElementById("algo").value;
+
+    const response=await fetch("/api/"+algo,{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify(arr)
+    });
+
+    steps=await response.json();
+
+    currentStep=0;
+
+    const speed=document.getElementById("speed").value;
+
+    interval=setInterval(()=>{
+
+        if(currentStep>=steps.length){
+            clearInterval(interval);
+            return;
+        }
+
+        draw(steps[currentStep]);
+
+        currentStep++;
+
+    },speed);
+}
+
+function pauseSort(){
+    clearInterval(interval);
+}
+
+function resetSort(){
+
+    clearInterval(interval);
+
+    currentStep=0;
+
+    const input=document.getElementById("input").value;
+
+    const arr=input.split(",").map(Number);
+
+    draw(arr);
+}
+
+window.onload=()=>{
+    resetSort();
+}
+
+</script>
+
+</body>
+</html>
